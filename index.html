@@ -11,14 +11,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="은혜네 냉장고">
 <meta name="format-detection" content="telephone=no">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=chiikawa">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=chiikawa">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=ryuttung120">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=ryuttung120">
 <link rel="manifest" href="manifest.json?v=pastel">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <title>은혜네 냉장고</title>
 <style>
+/* ===== ✏️ 온글잎 류뚱체 (Ownglyph_ryuttung-Rg) · 120% 크기 ===== */
+@font-face{
+  font-family:'Ownglyph_ryuttung-Rg';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Ownglyph_ryuttung-Rg.woff2') format('woff2');
+  font-weight:normal;
+  font-style:normal;
+  font-display:swap;
+  size-adjust:120%;
+}
+
 /* ============================================================
    은혜네 냉장고 — 포근한 파스텔 냉장고 선반 · 주아체
    ============================================================ */
@@ -321,12 +331,15 @@ h1 .grn{color:var(--mintInk)}
   box-shadow:0 10px 24px rgba(90,68,54,.28)}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:#BFE0CC;font-size:13.5px;white-space:nowrap}
+
+/* ===== ✏️ 앱 전체 글씨체 — 온글잎 류뚱체로 통일 ===== */
+html,body,body *{font-family:'Ownglyph_ryuttung-Rg','Jua','Noto Sans KR',sans-serif !important}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="head">
-    <img class="avatar" src="icon-180.png?v=chiikawa" alt="" width="52" height="52">
+    <img class="avatar" src="icon-180.png?v=ryuttung120" alt="" width="52" height="52">
     <div class="htext">
       <h1>은혜네 <span class="grn">냉장고</span></h1>
       <p class="sub">우리 집 먹거리, 한눈에 보기</p>
