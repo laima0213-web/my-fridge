@@ -1040,13 +1040,14 @@ function openViewer(id){
   $('#vDate').textContent = curDate? `${parseD(curDate).getMonth()+1}월 ${parseD(curDate).getDate()}일` : '';
   showPhoto();
   $('#viewer').classList.add('on');
+  histSync(); avTell();
 }
 function showPhoto(){
   const p=vList[vIdx]; if(!p) return;
   $('#vImg').src=p.src;
   $('#vCount').textContent=`${vIdx+1} / ${vList.length}`;
 }
-function closeViewer(){ $('#viewer').classList.remove('on'); $('#vImg').src=''; }
+function closeViewer(){ $('#viewer').classList.remove('on'); $('#vImg').src=''; histSync(); avTell(); }
 
 /* ============================================================
    7. 시트 · 토스트
@@ -1055,10 +1056,12 @@ function openSheet(id){
   $$('.sheet').forEach(s=>s.classList.remove('on'));
   $('#'+id).classList.add('on');
   $('#back').classList.add('on');
+  histSync(); avTell();          /* 뒤로가기로 이 시트부터 닫히게 */
 }
 function closeSheets(){
   $$('.sheet').forEach(s=>s.classList.remove('on'));
   $('#back').classList.remove('on');
+  histSync(); avTell();
 }
 let toastTimer=null;
 function toast(msg, actionLabel, fn){
@@ -1237,14 +1240,7 @@ function renderAll(){
   $('#storageInfo').textContent = `${used>1024*1024 ? (used/1048576).toFixed(1)+'MB' : Math.max(1,Math.round(used/1024))+'KB'}`;
 }
 
-$$('#tabs .tab').forEach(t=>t.addEventListener('click',()=>{
-  $$('#tabs .tab').forEach(x=>x.classList.remove('on'));
-  t.classList.add('on');
-  const k=t.dataset.tab;
-  $$('.pane').forEach(p=>p.classList.toggle('on', p.dataset.pane===k));
-  if(k==='cal') renderCalendar();
-  window.scrollTo({top:0,behavior:'smooth'});
-}));
+$$('#tabs .tab').forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.tab)));
 
 $('#add-fridge').addEventListener('submit',e=>{e.preventDefault(); addIngredient('fridge');});
 $('#add-freezer').addEventListener('submit',e=>{e.preventDefault(); addIngredient('freezer');});
@@ -1465,11 +1461,101 @@ $('#cloudBtn').addEventListener('click',()=>{
 });
 window.addEventListener('online',()=>{ if(cloud.on) startSync(); });
 
+/* ============================================================
+   8. 뒤로가기 한 칸 (2026-12-14)
+   · 비서실(인앱 뷰어 iframe) 안에서는 비서실이 history 칸을 대신 쌓고,
+     뒤로가기를 { type:'av_back' } 으로 넘겨 줍니다. 이 앱은 지금 돌아갈 곳이
+     있는지만 { type:'av_sub', active } 로 알려 주면 됩니다.
+   · 단독 실행(폰 홈 화면·브라우저)에서는 돌아갈 곳이 있는 동안 history 칸을
+     하나 쌓아 두고 popstate 에서 한 단계씩 되돌립니다.
+   ============================================================ */
+const HIST_ON = (function(){ try { return window.top === window.self; } catch(e){ return false; } })();
+let curTab = 'fridge';
+let tabStack = [];
+
+function sheetOpen(){ return !!document.querySelector('.sheet.on'); }
+function viewerOpen(){ return $('#viewer').classList.contains('on'); }
+function canGoBack(){ return viewerOpen() || sheetOpen() || curTab !== 'fridge'; }
+
+function applyTab(k){
+  $$('#tabs .tab').forEach(x=>x.classList.toggle('on', x.dataset.tab===k));
+  $$('.pane').forEach(p=>p.classList.toggle('on', p.dataset.pane===k));
+}
+function setTab(k, opts){
+  opts = opts || {};
+  if(!k) return;
+  if(k === curTab){ applyTab(k); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(opts.record !== false) tabStack.push(curTab);
+  curTab = k;
+  if(k === 'fridge') tabStack = [];       /* 냉장실로 돌아오면 쌓아 둔 탭은 비움 */
+  applyTab(k);
+  if(k === 'cal') renderCalendar();
+  window.scrollTo({top:0,behavior:'smooth'});
+  histSync(); avTell();
+}
+
+/* 비서실에 '지금 뒤로 갈 곳이 있나'를 알립니다 */
+function avTell(){
+  if(HIST_ON) return;
+  try { window.parent.postMessage({ type:'av_sub', active: canGoBack() }, '*'); } catch(e){}
+}
+/* 뒤로가기 한 단계: 사진 크게 보기 → 시트 → 다른 탭 → 냉장실 순서 */
+function avBack(){
+  if(viewerOpen()){ closeViewer(); return; }
+  if(sheetOpen()){ closeSheets(); return; }
+  if(curTab !== 'fridge'){
+    const prev = tabStack.length ? tabStack.pop() : 'fridge';
+    setTab(prev, {record:false});
+    return;
+  }
+  avTell();
+}
+
+/* 단독 실행: 돌아갈 곳이 있는 동안 history 칸 하나만 유지합니다 */
+let histPushed = false, histQuiet = 0, histTimer = 0;
+function histApply(){
+  if(!HIST_ON) return;
+  const need = canGoBack();
+  if(need && !histPushed){
+    try { history.pushState({ fr:1 }, ''); histPushed = true; } catch(e){}
+  } else if(!need && histPushed){
+    histPushed = false; histQuiet++;
+    try { history.back(); } catch(e){ histQuiet--; }
+  }
+}
+function histSync(){
+  if(!HIST_ON || histTimer) return;
+  histTimer = setTimeout(function(){ histTimer = 0; histApply(); }, 0);
+}
+function histBoot(){
+  if(!HIST_ON) return;
+  try { history.replaceState({ fr:1 }, ''); } catch(e){}
+}
+
+window.addEventListener('popstate', function(){
+  if(!HIST_ON) return;
+  if(histQuiet > 0){ histQuiet--; return; }   /* 우리가 스스로 걷어낸 칸 — 화면 그대로 */
+  if(!histPushed) return;                     /* 앱 밖으로 나가는 뒤로가기 */
+  histPushed = false;
+  avBack();                                   /* 한 단계 되돌리기 */
+  histSync();                                 /* 아직 돌아갈 곳이 있으면 칸 다시 확보 */
+});
+
+/* 비서실에서 뒤로가기를 넘겨받습니다 */
+if(!HIST_ON){
+  window.addEventListener('message', function(e){
+    if(e.source && window.parent && e.source !== window.parent) return;
+    const d = e.data;
+    if(d && d.type === 'av_back') avBack();
+  });
+}
+
 /* 시작 */
 $$('.dateover').forEach(inp=>{
   inp.addEventListener('change',()=>syncDateBox(inp.id));
   inp.addEventListener('click',()=>{ try{ inp.showPicker && inp.showPicker(); }catch(e){} });
 });
+histBoot(); avTell();
 renderAll();
 setStatus(cloud.on?'connecting':'off');
 if(cloud.on){ $('#swCloud').classList.add('on'); $('#swCloud').setAttribute('aria-checked','true'); startSync(); }
