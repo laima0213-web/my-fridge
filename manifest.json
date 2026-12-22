@@ -1,26 +1,32 @@
 {
-  "name": "은혜네 냉장고",
-  "short_name": "은혜네 냉장고",
-  "description": "우리 집 먹거리, 한눈에 보기",
+  "name": "밤의 서재",
+  "short_name": "밤의 서재",
+  "description": "영화 Cinema Room · 책장 은혜의 서재",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFDF6",
-  "theme_color": "#FFFDF6",
+  "background_color": "#FBF8F3",
+  "theme_color": "#FBF8F3",
   "lang": "ko",
   "icons": [
     {
-      "src": "icon-192.png?v=chiikawa",
+      "src": "icon-192.png?v=night1",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png?v=chiikawa",
+      "src": "icon-512.png?v=night1",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=night1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
