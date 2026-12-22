@@ -551,6 +551,54 @@ const BOOK_SEED=[
   {title:'밝은 밤', author:'최은영', cover:'https://image.aladin.co.kr/product/27541/91/cover500/k312835925_1.jpg'},
   {title:'소년이 온다', author:'한강', cover:'https://image.aladin.co.kr/product/4086/97/cover500/8936434128_2.jpg'}
 ];
+/* 2026-12-23 추가 — 은혜님 캡처 42권 (알라딘 cover500 HTTP 200·image/jpeg 직접 검증, 기존 스타터 6권과 중복 제외) */
+const BOOK_SEED_EXTRA=[
+  {title:"1등급 집공부 학습법", author:"유선화", cover:"https://image.aladin.co.kr/product/35347/83/cover500/K862035797_1.jpg"},
+  {title:"초등 자기조절능력의 힘", author:"신동원", cover:"https://image.aladin.co.kr/product/27505/35/cover500/K762733097_1.jpg"},
+  {title:"지금 알고 있는걸 그때도 알았더라면", author:"류시화", cover:"https://image.aladin.co.kr/product/13/74/cover500/8970631577_1.jpg"},
+  {title:"단 한 번의 삶", author:"김영하", cover:"https://image.aladin.co.kr/product/40166/21/cover500/K812131661_1.jpg"},
+  {title:"안녕이라 그랬어", author:"김애란", cover:"https://image.aladin.co.kr/product/36566/52/cover500/K462039240_1.jpg"},
+  {title:"공간이 만든 공간", author:"유현준", cover:"https://image.aladin.co.kr/product/23776/63/cover500/8932474273_3.jpg"},
+  {title:"좋은지 나쁜지 누가 아는가", author:"류시화", cover:"https://image.aladin.co.kr/product/18390/11/cover500/K652534159_1.jpg"},
+  {title:"생각의 연금술", author:"제임스 앨런", cover:"https://image.aladin.co.kr/product/34692/96/cover500/K322933915_1.jpg"},
+  {title:"무슨 일이 일어났는지는 아무도", author:"김영하", cover:"https://image.aladin.co.kr/product/25225/16/cover500/K252633807_1.jpg"},
+  {title:"사이토 히토리의 어떻게 살 것인가", author:"사이토 히토리", cover:"https://image.aladin.co.kr/product/38301/70/cover500/K672034241_1.jpg"},
+  {title:"윗집 부부", author:"황보름", cover:"https://image.aladin.co.kr/product/39532/5/cover500/K602139634_1.jpg"},
+  {title:"우린 반드시 행복해진다", author:"조성용", cover:"https://image.aladin.co.kr/product/39244/82/cover500/K742138107_1.jpg"},
+  {title:"그랬다고 적었다", author:"김애란", cover:"https://image.aladin.co.kr/product/40019/36/cover500/k742130236_3.jpg"},
+  {title:"하늘과 바람과 별과 시", author:"윤동주", cover:"https://image.aladin.co.kr/product/7236/94/cover500/s632636015_1.jpg"},
+  {title:"너무 잘하려고 애쓰지 마라", author:"나태주", cover:"https://image.aladin.co.kr/product/29566/59/cover500/K702837352_1.jpg"},
+  {title:"무기력하지만 하고 싶은 것은 많습니다", author:"양경민", cover:"https://image.aladin.co.kr/product/31132/40/cover500/K042831942_1.jpg"},
+  {title:"서로 사랑하면 언제라도 봄", author:"이해인", cover:"https://image.aladin.co.kr/product/5385/70/cover500/897063861x_2.jpg"},
+  {title:"별의 길", author:"양세형", cover:"https://image.aladin.co.kr/product/32974/69/cover500/8954697135_1.jpg"},
+  {title:"구의 증명", author:"최진영", cover:"https://image.aladin.co.kr/product/31561/46/cover500/K782832854_1.jpg"},
+  {title:"사랑과 결함", author:"예소연", cover:"https://image.aladin.co.kr/product/34366/96/cover500/K972932005_1.jpg"},
+  {title:"두 사람의 인터내셔널", author:"김기태", cover:"https://image.aladin.co.kr/product/33899/7/cover500/s272038473_1.jpg"},
+  {title:"아주 희미한 빛으로도", author:"최은영", cover:"https://image.aladin.co.kr/product/32129/40/cover500/8954695051_1.jpg"},
+  {title:"바깥은 여름", author:"김애란", cover:"https://image.aladin.co.kr/product/11145/47/cover500/s532932793_1.jpg"},
+  {title:"제 꿈 꾸세요", author:"김멜라", cover:"https://image.aladin.co.kr/product/29962/41/cover500/8954677703_1.jpg"},
+  {title:"저주토끼", author:"정보라", cover:"https://image.aladin.co.kr/product/31484/34/cover500/k712832622_2.jpg"},
+  {title:"너의 유토피아", author:"정보라", cover:"https://image.aladin.co.kr/product/35549/91/cover500/K752036371_1.jpg"},
+  {title:"첫 여름, 완주", author:"김금희", cover:"https://image.aladin.co.kr/product/36275/58/cover500/K692038832_1.jpg"},
+  {title:"봄밤의 모든 것", author:"백수린", cover:"https://image.aladin.co.kr/product/35918/62/cover500/8932043507_1.jpg"},
+  {title:"혼모노", author:"성해나", cover:"https://image.aladin.co.kr/product/36101/66/cover500/s762137381_1.jpg"},
+  {title:"당신과 나 사이", author:"김혜남", cover:"https://image.aladin.co.kr/product/13193/88/cover500/K272532493_1.jpg"},
+  {title:"아주 작은 습관의 힘", author:"제임스 클리어", cover:"https://image.aladin.co.kr/product/37944/74/cover500/K672033454_1.jpg"},
+  {title:"미움받을 용기", author:"기시미 이치로·고가 후미타케", cover:"https://image.aladin.co.kr/product/30782/55/cover500/k442831368_1.jpg"},
+  {title:"미드나잇 라이브러리", author:"매트 헤이그", cover:"https://image.aladin.co.kr/product/26987/37/cover500/s622931315_1.jpg"},
+  {title:"단 한 사람", author:"최진영", cover:"https://image.aladin.co.kr/product/40324/5/cover500/K872131790_1.jpg"},
+  {title:"오로라", author:"최진영", cover:"https://image.aladin.co.kr/product/37542/22/cover500/K312032122_1.jpg"},
+  {title:"원도", author:"최진영", cover:"https://image.aladin.co.kr/product/33657/84/cover500/K232939529_1.jpg"},
+  {title:"쓰게 될 것", author:"최진영", cover:"https://image.aladin.co.kr/product/34127/18/cover500/K202931193_1.jpg"},
+  {title:"스토너", author:"존 윌리엄스", cover:"https://image.aladin.co.kr/product/5100/19/cover500/8925554992_3.jpg"},
+  {title:"탁월한 사유의 시선", author:"최진석", cover:"https://image.aladin.co.kr/product/16233/45/cover500/8950975408_1.jpg"},
+  {title:"인간실격", author:"다자이 오사무", cover:"https://image.aladin.co.kr/product/49/16/cover500/893746103x_3.jpg"},
+  {title:"더 해빙", author:"이서윤·홍주연", cover:"https://image.aladin.co.kr/product/36859/89/cover500/K912030406_1.jpg"},
+  {title:"내게 무해한 사람", author:"최은영", cover:"https://image.aladin.co.kr/product/15133/51/cover500/8954651828_1.jpg"}
+];
+const BOOK_SEED_ALL = BOOK_SEED.concat(BOOK_SEED_EXTRA);
+const SEED_VER = 2;                     /* v1 = 스타터 6권 · v2 = + 새 책 42권 */
+const LS_SEED_VER = 'eunhye_cinema_seed_ver';
 
 /* ---------- 도우미 ---------- */
 const alive=arr=>(arr||[]).filter(x=>x&&!x.del);
@@ -586,12 +634,16 @@ function normalize(o){
   b.books=(Array.isArray(o.books)?o.books:[]).map(normBook).filter(Boolean);
   return b;
 }
+function seedBook(i,t){
+  const b=BOOK_SEED_ALL[i];
+  return normBook(Object.assign({},b,{id:'bkseed'+i,status:'want',rating:0,memo:'',c:t+i,u:t+i}));
+}
 function starterDoc(){
   const t=Date.now()-60000;
   return {
     v:1, updatedAt:t,
     movies:MOVIE_SEED.map((m,i)=>normMovie(Object.assign({},m,{id:'mvseed'+i,status:'want',favorite:false,rating:0,memo:'',c:t+i,u:t+i}))),
-    books:BOOK_SEED.map((b,i)=>normBook(Object.assign({},b,{id:'bkseed'+i,status:'want',rating:0,memo:'',c:t+i,u:t+i})))
+    books:BOOK_SEED_ALL.map((b,i)=>seedBook(i,t))
   };
 }
 
@@ -603,7 +655,26 @@ function readLocal(){
   catch(e){ return null; }
 }
 let S=readLocal();
+const freshSeed=!S;
 if(!S){ S=starterDoc(); }
+/* 시드 버전 안전 병합 — 이미 쓰던 폰의 영화·책·수정·삭제 기록은 그대로 두고,
+   아직 없는 시드 책(bkseedN)만 1회 더한다. 삭제한 책은 기록(del:true)이 남아 있어 다시 살아나지 않는다. */
+(function mergeSeeds(){
+  let ver=0; try{ ver=parseInt(localStorage.getItem(LS_SEED_VER)||'0',10)||0; }catch(e){}
+  if(freshSeed || ver>=SEED_VER){
+    if(ver<SEED_VER){ try{ localStorage.setItem(LS_SEED_VER,String(SEED_VER)); }catch(e){} }
+    return;
+  }
+  const have=new Set((S.books||[]).map(b=>b.id));
+  const t=Date.now(); let added=0;
+  for(let i=0;i<BOOK_SEED_ALL.length;i++){
+    const id='bkseed'+i;
+    if(have.has(id)) continue;
+    S.books.push(seedBook(i,t)); have.add(id); added++;
+  }
+  if(added) S.updatedAt=Date.now();
+  try{ localStorage.setItem(LS_SEED_VER,String(SEED_VER)); }catch(e){}
+})();
 function persistLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
 function save(){ persistLocal(); schedulePush(); return true; }
 function touch(){ S.updatedAt=Date.now(); }
