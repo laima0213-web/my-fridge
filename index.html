@@ -96,6 +96,21 @@ h1,h2,h3,p{margin:0}
 .pill.on{background:var(--wine);border-color:var(--wine);color:#fff;box-shadow:0 4px 10px rgba(90,30,40,.22)}
 .pill.on .pc{opacity:.9}
 
+/* ---------- 은혜 | 윤·봄 전환 + 분야 필터 ---------- */
+.whorow{display:flex;justify-content:center;padding:14px 16px 0}
+.whochips{display:inline-flex;padding:3px;border-radius:999px;background:#F2EADF;border:1px solid var(--line);gap:2px}
+.whochip{height:34px;padding:0 22px;border-radius:999px;font-size:13.5px;font-weight:700;color:#85796D;letter-spacing:0;
+  transition:background .18s,color .18s,box-shadow .18s}
+.whochip.on{color:#fff;box-shadow:0 3px 8px rgba(45,43,41,.20)}
+.whochip.on[data-who="eunhye"]{background:var(--wine)}
+.whochip.on[data-who="kids"]{background:#4E6B52}
+.kidpills .pill{height:36px;padding:0 12px;font-size:12.5px}
+.view.kids .pill.on{background:#4E6B52;border-color:#4E6B52;box-shadow:0 4px 10px rgba(78,107,82,.22)}
+.pbadge{position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);padding:2px 5px;border-radius:5px;
+  background:rgba(34,26,21,.72);color:#FFF7EA;font-size:8.5px;font-weight:600;line-height:1.35;letter-spacing:-.1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);text-align:left}
+.ytlink{text-decoration:none;gap:6px}
+
 /* ---------- 검색 + 추가 ---------- */
 .searchrow{display:flex;gap:8px;padding:12px 16px 0;align-items:stretch}
 .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;border-radius:14px;
@@ -311,9 +326,25 @@ textarea.inp{height:auto;min-height:66px;padding:10px 12px;line-height:1.5;resiz
         <div class="hero-shade"></div>
         <div class="hero-txt">
           <h1 class="hero-title">Cinema Room</h1>
-          <p class="hero-sub">나만의 시네마룸 · 나중에 볼 영화</p>
+          <p class="hero-sub" id="heroSub">나만의 시네마룸 · 나중에 볼 영화</p>
         </div>
         <span class="hero-badge" id="heroBadge">0 / 0 감상</span>
+      </div>
+
+      <div class="whorow">
+        <div class="whochips" id="whoChips" role="tablist" aria-label="은혜와 윤·봄 전환">
+          <button class="whochip on" type="button" data-who="eunhye" role="tab" aria-selected="true">은혜</button>
+          <button class="whochip" type="button" data-who="kids" role="tab" aria-selected="false">윤·봄</button>
+        </div>
+      </div>
+
+      <div class="pills kidpills" id="kidCats" role="tablist" aria-label="윤·봄 분야 거르기" hidden>
+        <button class="pill on" type="button" data-cat="all">전체 <span class="pc" id="kcc-all">0</span></button>
+        <button class="pill" type="button" data-cat="가족·성장">가족·성장 <span class="pc" id="kcc-0">0</span></button>
+        <button class="pill" type="button" data-cat="한국사">한국사 <span class="pc" id="kcc-1">0</span></button>
+        <button class="pill" type="button" data-cat="자연다큐">자연다큐 <span class="pc" id="kcc-2">0</span></button>
+        <button class="pill" type="button" data-cat="영어">영어 <span class="pc" id="kcc-3">0</span></button>
+        <button class="pill" type="button" data-cat="유튜브">유튜브 <span class="pc" id="kcc-4">0</span></button>
       </div>
 
       <div class="pills" id="moviePills" role="tablist" aria-label="영화 거르기">
@@ -376,6 +407,9 @@ textarea.inp{height:auto;min-height:66px;padding:10px 12px;line-height:1.5;resiz
       <p class="dmeta" id="mdMeta"></p>
       <p class="dmood" id="mdMood"></p>
     </div>
+  </div>
+  <div class="dsec" id="mdLinkWrap" hidden>
+    <a class="btn wine ytlink" id="mdLink" href="#" target="_blank" rel="noopener">▶ 유튜브에서 보기</a>
   </div>
   <div class="dsec">
     <div class="dlabel">상태</div>
@@ -597,7 +631,67 @@ const BOOK_SEED_EXTRA=[
   {title:"내게 무해한 사람", author:"최은영", cover:"https://image.aladin.co.kr/product/15133/51/cover500/8954651828_1.jpg"}
 ];
 const BOOK_SEED_ALL = BOOK_SEED.concat(BOOK_SEED_EXTRA);
-const SEED_VER = 2;                     /* v1 = 스타터 6권 · v2 = + 새 책 42권 */
+/* 2026-12-23 추가 — 윤·봄(아이들) 영화·드라마·다큐·유튜브 57편 (포스터 URL 모두 HTTP 200·image/* 직접 검증) */
+const KIDS_SEED=[
+  {title:"두선생의 역사공장",year:"",mood:"지도로 떠나는 한국여행 · 약 30분",poster:"https://i.ytimg.com/vi/O3MLlEGqNAI/maxresdefault.jpg",cat:"유튜브",badge:"유튜브",link:"https://www.youtube.com/watch?v=O3MLlEGqNAI"},
+  {title:"책 읽어드립니다",year:"2020",mood:"<지리의 힘> 강독 · 34분",poster:"https://i.ytimg.com/vi/cMeQEvBG4jI/maxresdefault.jpg",cat:"유튜브",badge:"유튜브",link:"https://www.youtube.com/watch?v=cMeQEvBG4jI"},
+  {title:"지리는 차니쌤",year:"2022",mood:"2022 한국지리 · 26강",poster:"https://i.ytimg.com/vi/ms36pmfVIfM/maxresdefault.jpg",cat:"유튜브",badge:"유튜브",link:"https://www.youtube.com/playlist?list=PLZlYLrwBZzkhl8tCvqCYDOrU2_gJfxbRq"},
+  {title:"브루스 올마이티",year:"2003",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/8722041/s592/bruce-almighty.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"스쿨 오브 락",year:"2003",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/186379291/s592/seukul-obeu-rag.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"그래비티",year:"2013",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/188379883/s592/gravity.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"월터의 상상은 현실이 된다",year:"2013",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/256603722/s592/the-secret-life-of-walter-mitty.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"터미널",year:"2004",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/186964347/s592/the-terminal.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"괴물의 아이",year:"2015",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/253114471/s592/the-boy-and-the-beast.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"김씨 표류기",year:"2009",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/326988015/s592/castaway-on-the-moon.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"마션",year:"2015",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/176289750/s592/masyeon.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"인터스텔라",year:"2014",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/321038617/s592/interstellar.jpg",cat:"가족·성장",badge:"영화"},
+  {title:"웡카",year:"2023",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/313068300/s592/weongka.jpg",cat:"가족·성장",badge:"쿠팡플레이"},
+  {title:"찰리와 초콜릿 공장",year:"2005",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/8680492/s592/charlie-and-the-chocolate-factory.jpg",cat:"가족·성장",badge:"쿠팡플레이·넷플릭스"},
+  {title:"블라인드 사이드",year:"2009",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/255941336/s592/the-blind-side.jpg",cat:"가족·성장",badge:"쿠팡플레이"},
+  {title:"코다",year:"2021",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/268584108/s592/koda.jpg",cat:"가족·성장",badge:"쿠팡플레이"},
+  {title:"위키드 1, 2",year:"2024/25",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/327755079/s592/wicked-2021.jpg",cat:"가족·성장",badge:"쿠팡플레이"},
+  {title:"반지의 제왕 시리즈",year:"2001~03",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/243060033/s592/banjiyi-jewang-banji-weonjeongdae.jpg",cat:"가족·성장",badge:"쿠팡플레이"},
+  {title:"신과 함께 1, 2",year:"2017/18",mood:"가족 · 성장 영화",poster:"https://images.justwatch.com/poster/35970884/s592/singwa-hamgge.jpg",cat:"가족·성장",badge:"쿠팡플레이"},
+  {title:"원더",year:"2017",mood:"초등 영화·애니",poster:"https://images.justwatch.com/poster/241574817/s592/wonder.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"패딩턴 1, 2",year:"2014/17",mood:"초등 영화·애니",poster:"https://images.justwatch.com/poster/302387809/s592/paddington.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"예스 데이!",year:"2021",mood:"초등 영화·애니",poster:"https://images.justwatch.com/poster/243524118/s592/yeseu-dei.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"베이비 시터 클럽",year:"2020",mood:"초등 영화·애니",poster:"https://images.justwatch.com/poster/250889094/s592/beibisiteo-keulreob.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"미첼 가족과 기계 전쟁",year:"2021",mood:"초등 영화·애니",poster:"https://upload.wikimedia.org/wikipedia/en/4/41/MitchellsMachinesPoster.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"씨 비스트",year:"2022",mood:"초등 영화·애니",poster:"https://images.justwatch.com/poster/290785499/s592/the-sea-beast.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"월레스와 그로밋: 복수의 날개",year:"2024",mood:"초등 영화·애니",poster:"https://images.justwatch.com/poster/323479236/s592/weolreseuwa-geuromis-bogsuyi-nalgae.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"내 친구 어둠",year:"2024",mood:"초등 영화·애니",poster:"https://images.justwatch.com/poster/317653581/s592/orion-aen-deo-dakeu.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"클라우스",year:"2019",mood:"초등 영화·애니",poster:"https://images.justwatch.com/poster/310244877/s592/klaus.jpg",cat:"가족·성장",badge:"넷플릭스"},
+  {title:"왕과 사는 남자",year:"2026",mood:"한국사 · 영화",poster:"https://file.koreafilm.or.kr/poster/99/19/25/DPK025128_01.jpg",cat:"한국사",badge:"영화"},
+  {title:"한산",year:"2022",mood:"한국사 · 영화",poster:"https://images.justwatch.com/poster/301919350/s592/hansan-rideogseu.jpg",cat:"한국사",badge:"영화"},
+  {title:"명량",year:"2014",mood:"한국사 · 영화",poster:"https://images.justwatch.com/poster/311745949/s592/the-admiral-roaring-currents.jpg",cat:"한국사",badge:"영화"},
+  {title:"노량",year:"2023",mood:"한국사 · 영화",poster:"https://images.justwatch.com/poster/311745946/s592/noryang.jpg",cat:"한국사",badge:"영화"},
+  {title:"서울의 봄",year:"2023",mood:"한국사 · 영화",poster:"https://images.justwatch.com/poster/312586326/s592/seoul-spring.jpg",cat:"한국사",badge:"영화"},
+  {title:"봉오동 전투",year:"2019",mood:"한국사 · 영화",poster:"https://images.justwatch.com/poster/327485569/s592/bongodong-jeontu.jpg",cat:"한국사",badge:"영화"},
+  {title:"인천상륙작전",year:"2016",mood:"한국사 · 영화",poster:"https://images.justwatch.com/poster/332014332/s592/inceonsangryugjagjeon.jpg",cat:"한국사",badge:"영화"},
+  {title:"고려거란전쟁",year:"2023",mood:"한국사 · 드라마",poster:"https://images.justwatch.com/poster/308739806/s592/goryeogeoranjeonjaeng.jpg",cat:"한국사",badge:"드라마"},
+  {title:"새들과 춤을",year:"2019",mood:"자연·생태 다큐멘터리",poster:"https://images.justwatch.com/poster/312580999/s592/dancing-with-the-birds.jpg",cat:"자연다큐",badge:"넷플릭스"},
+  {title:"반려동물의 숨겨진 슈퍼파워",year:"2022",mood:"자연·생태 다큐멘터리",poster:"https://static.tvmaze.com/uploads/images/original_untouched/388/971466.jpg",cat:"자연다큐",badge:"넷플릭스"},
+  {title:"생명의 색을 찾아서",year:"2021",mood:"자연·생태 다큐멘터리 · 데이비드 애튼버러",poster:"https://images.justwatch.com/poster/323421124/s592/deibideu-aeteunbeoreo-saengmyeongyi-saegeul-cajaseo.jpg",cat:"자연다큐",badge:"넷플릭스"},
+  {title:"산호를 따라서",year:"2017",mood:"자연·생태 다큐멘터리",poster:"https://images.justwatch.com/poster/244512173/s592/chasing-coral.jpg",cat:"자연다큐",badge:"넷플릭스"},
+  {title:"갱거루 밸리",year:"2022",mood:"자연·생태 다큐멘터리",poster:"https://images.justwatch.com/poster/302139508/s592/kaenggeoru-baelri.jpg",cat:"자연다큐",badge:"넷플릭스"},
+  {title:"낙원에서 살아남기: 가족의 이야기",year:"2022",mood:"자연·생태 다큐멘터리",poster:"https://images.justwatch.com/poster/334205387/s592/surviving-paradise-a-family-tale.jpg",cat:"자연다큐",badge:"넷플릭스"},
+  {title:"넘버블록스",year:"2017",mood:"영어로 보는 시리즈·애니",poster:"https://images.justwatch.com/poster/320433657/s592/numberblocks.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"찰리네 유치원",year:"2013",mood:"영어로 보는 시리즈·애니",poster:"https://images.justwatch.com/poster/142191889/s592/calrine-yuciweon.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"페파피그",year:"2004",mood:"영어로 보는 시리즈·애니",poster:"https://images.justwatch.com/poster/195732357/s592/peppa-pig.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"Ms. Rachel",year:"2025",mood:"영어로 보는 시리즈·애니",poster:"https://images.justwatch.com/poster/324853793/s592/ms-rachel.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"영 쉘던",year:"2017",mood:"영어로 보는 시리즈·애니",poster:"https://images.justwatch.com/poster/323418569/s592/yeong-syeldeun.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"스폰지밥 네모바지",year:"1999",mood:"영어로 보는 시리즈·애니",poster:"https://images.justwatch.com/poster/301423129/s592/spongebob-squarepants.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"알렉사 & 케이티",year:"2018",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/253627468/s592/alexa-and-katie.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"풀러 하우스",year:"2016",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/339586143/s592/fuller-house.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"리치 리치",year:"2015",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://static.tvmaze.com/uploads/images/medium_portrait/348/870851.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"아이비와 빈이 만났을 때",year:"2022",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/299335406/s592/ivy-and-bean.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"아이비와 빈이 만났을 때: 안녕, 화장실 유령",year:"2022",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/299271720/s592/ivy-bean-the-ghost-that-had-to-go.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"베스트 탐정단",year:"2019",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/245457421/s592/beseuteu-tamjeongdan.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"꼴찌 마녀 밀드레드",year:"2017",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/206184324/s592/the-worst-witch-1.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"체조 아카데미 두 번째 기회",year:"2022",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/267231064/s592/gymnastics-academy-a-second-chance.jpg",cat:"영어",badge:"넷플릭스"},
+  {title:"크리스마스 연대기",year:"2018",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/93843103/s592/keuriseumaseu-yeondaegi.jpg",cat:"영어",badge:"넷플릭스"}
+];
+const SEED_VER = 3;                     /* v1 = 스타터 6권 · v2 = + 새 책 42권 · v3 = + 윤·봄 57편 */
 const LS_SEED_VER = 'eunhye_cinema_seed_ver';
 
 /* ---------- 도우미 ---------- */
@@ -614,7 +708,10 @@ function normMovie(o){
     director:String(o.director||'').slice(0,80), mood:String(o.mood||'').slice(0,100),
     poster:safeUrl(o.poster), status:o.status==='watched'?'watched':'want',
     favorite:!!o.favorite, rating:clampInt(o.rating,0,5),
-    memo:String(o.memo||'').slice(0,400), c:+o.c||0, u:+o.u||0, del:!!o.del
+    memo:String(o.memo||'').slice(0,400),
+    who:o.who==='kids'?'kids':'eunhye', cat:String(o.cat||'').slice(0,20),
+    badge:String(o.badge||'').slice(0,24), link:safeUrl(o.link),
+    c:+o.c||0, u:+o.u||0, del:!!o.del
   };
 }
 function normBook(o){
@@ -638,11 +735,17 @@ function seedBook(i,t){
   const b=BOOK_SEED_ALL[i];
   return normBook(Object.assign({},b,{id:'bkseed'+i,status:'want',rating:0,memo:'',c:t+i,u:t+i}));
 }
+function seedKid(i,t){
+  const m=KIDS_SEED[i];
+  return normMovie(Object.assign({},m,{id:'kdseed'+i,status:'want',favorite:false,rating:0,memo:'',who:'kids',c:t+1000+i,u:t+1000+i}));
+}
 function starterDoc(){
   const t=Date.now()-60000;
+  const eunhyeMovies=MOVIE_SEED.map((m,i)=>normMovie(Object.assign({},m,{id:'mvseed'+i,status:'want',favorite:false,rating:0,memo:'',c:t+i,u:t+i})));
+  const kidMovies=KIDS_SEED.map((m,i)=>seedKid(i,t));
   return {
     v:1, updatedAt:t,
-    movies:MOVIE_SEED.map((m,i)=>normMovie(Object.assign({},m,{id:'mvseed'+i,status:'want',favorite:false,rating:0,memo:'',c:t+i,u:t+i}))),
+    movies:eunhyeMovies.concat(kidMovies),
     books:BOOK_SEED_ALL.map((b,i)=>seedBook(i,t))
   };
 }
@@ -658,19 +761,30 @@ let S=readLocal();
 const freshSeed=!S;
 if(!S){ S=starterDoc(); }
 /* 시드 버전 안전 병합 — 이미 쓰던 폰의 영화·책·수정·삭제 기록은 그대로 두고,
-   아직 없는 시드 책(bkseedN)만 1회 더한다. 삭제한 책은 기록(del:true)이 남아 있어 다시 살아나지 않는다. */
+   아직 없는 시드 항목만 1회 더한다(없는 id만 추가). 삭제한 항목은 기록(del:true)이 남아 있어 다시 살아나지 않는다.
+   v2 = 새 책 42권(bkseedN) · v3 = 윤·봄 영화 57편(kdseedN) */
 (function mergeSeeds(){
   let ver=0; try{ ver=parseInt(localStorage.getItem(LS_SEED_VER)||'0',10)||0; }catch(e){}
   if(freshSeed || ver>=SEED_VER){
     if(ver<SEED_VER){ try{ localStorage.setItem(LS_SEED_VER,String(SEED_VER)); }catch(e){} }
     return;
   }
-  const have=new Set((S.books||[]).map(b=>b.id));
   const t=Date.now(); let added=0;
-  for(let i=0;i<BOOK_SEED_ALL.length;i++){
-    const id='bkseed'+i;
-    if(have.has(id)) continue;
-    S.books.push(seedBook(i,t)); have.add(id); added++;
+  if(ver<2){
+    const haveB=new Set((S.books||[]).map(b=>b.id));
+    for(let i=0;i<BOOK_SEED_ALL.length;i++){
+      const id='bkseed'+i;
+      if(haveB.has(id)) continue;
+      S.books.push(seedBook(i,t)); haveB.add(id); added++;
+    }
+  }
+  if(ver<3){
+    const haveM=new Set((S.movies||[]).map(m=>m.id));
+    for(let i=0;i<KIDS_SEED.length;i++){
+      const id='kdseed'+i;
+      if(haveM.has(id)) continue;
+      S.movies.push(seedKid(i,t)); haveM.add(id); added++;
+    }
   }
   if(added) S.updatedAt=Date.now();
   try{ localStorage.setItem(LS_SEED_VER,String(SEED_VER)); }catch(e){}
@@ -695,7 +809,9 @@ function mergeList(a,b){
    그리기 — 영화
    ============================================================ */
 let view='movie';
-let movieFilter='all', bookFilter='all', movieQuery='';
+let movieWho='eunhye';                 /* 'eunhye' | 'kids' */
+let movieFilter='all', kidCat='all', bookFilter='all', movieQuery='';
+const KID_CAT_KEYS=['가족·성장','한국사','자연다큐','영어','유튜브'];
 
 function posterFallbackHTML(title, year, director){
   const c=TONES[toneOf(title)%TONES.length];
@@ -716,10 +832,12 @@ function bookFallbackHTML(title, author){
 }
 function movieCardHTML(m){
   const p=safeUrl(m.poster);
+  const badge=String(m.badge||'').trim();
   return '<button class="mcard" type="button" data-id="'+esc(m.id)+'">'
     +'<span class="poster'+(p?'':' noimg')+'">'
     +(p?'<img src="'+esc(p)+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'')
     +posterFallbackHTML(m.title,m.year,m.director)
+    +(badge?'<span class="pbadge">'+esc(badge)+'</span>':'')
     +(m.favorite?'<span class="b-star" aria-label="인생작">★</span>':'')
     +(m.status==='watched'?'<span class="b-check" aria-label="본 영화">✓</span>':'')
     +'</span>'
@@ -730,31 +848,47 @@ function movieCardHTML(m){
 function setTxt(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
 
 function renderMovies(){
-  const all=alive(S.movies).slice().sort(byC);
-  const watched=all.filter(m=>m.status==='watched').length;
-  const fav=all.filter(m=>m.favorite).length;
-  const want=all.length-watched;
-  setTxt('mc-all',all.length); setTxt('mc-want',want); setTxt('mc-watched',watched); setTxt('mc-fav',fav);
-  const badge=$('#heroBadge'); if(badge) badge.textContent=watched+' / '+all.length+' 감상';
-  const pct=all.length?Math.round(watched/all.length*100):0;
+  const allMine=alive(S.movies).slice().sort(byC);
+  const all=allMine.filter(m=>(m.who==='kids'?'kids':'eunhye')===movieWho);
+  const catAll=(movieWho==='kids' && kidCat!=='all') ? all.filter(m=>(m.cat||'')===kidCat) : all;
+  const totalWatched=all.filter(m=>m.status==='watched').length;
+  const watched=catAll.filter(m=>m.status==='watched').length;
+  const fav=catAll.filter(m=>m.favorite).length;
+  const want=catAll.length-watched;
+  setTxt('mc-all',catAll.length); setTxt('mc-want',want); setTxt('mc-watched',watched); setTxt('mc-fav',fav);
+  const badge=$('#heroBadge'); if(badge) badge.textContent=totalWatched+' / '+all.length+' 감상';
+  const pct=all.length?Math.round(totalWatched/all.length*100):0;
   $('#progFill').style.width=pct+'%';
   $('#progTxt').textContent=pct+'% 관람';
+  const hs=$('#heroSub'); if(hs) hs.textContent=movieWho==='kids'?'윤·봄의 시네마룸 · 아이들과 함께 볼 것':'나만의 시네마룸 · 나중에 볼 영화';
+
+  /* 전환 칩 · 분야 칩 · 상태 칩 표시 */
+  $$('#whoChips .whochip').forEach(x=>{ const on=x.dataset.who===movieWho; x.classList.toggle('on',on); x.setAttribute('aria-selected',on?'true':'false'); });
+  const kc=$('#kidCats'); if(kc) kc.hidden=movieWho!=='kids';
+  const vm=$('#view-movie'); if(vm) vm.classList.toggle('kids', movieWho==='kids');
+  if(movieWho==='kids'){
+    setTxt('kcc-all',all.length);
+    KID_CAT_KEYS.forEach((k,i)=>setTxt('kcc-'+i, all.filter(m=>(m.cat||'')===k).length));
+    $$('#kidCats .pill').forEach(x=>x.classList.toggle('on', x.dataset.cat===kidCat));
+  }
+  $$('#moviePills .pill').forEach(x=>x.classList.toggle('on', x.dataset.f===movieFilter));
 
   let list=all.filter(m=>{
+    if(movieWho==='kids' && kidCat!=='all' && (m.cat||'')!==kidCat) return false;
     if(movieFilter==='want') return m.status!=='watched';
     if(movieFilter==='watched') return m.status==='watched';
     if(movieFilter==='fav') return !!m.favorite;
     return true;
   });
   const q=movieQuery.trim().toLowerCase();
-  if(q) list=list.filter(m=>[m.title,m.director,m.mood,m.year].join(' ').toLowerCase().indexOf(q)>=0);
+  if(q) list=list.filter(m=>[m.title,m.director,m.mood,m.year,m.cat,m.badge].join(' ').toLowerCase().indexOf(q)>=0);
 
   const grid=$('#movieGrid'); const emp=$('#movieEmpty');
   grid.innerHTML=list.map(movieCardHTML).join('');
   if(!all.length){ grid.style.display='none'; emp.hidden=false;
     emp.innerHTML='아직 담아 둔 영화가 없어요.<br>+ 영화 추가로 첫 영화를 담아 보세요.'; }
   else if(!list.length){ grid.style.display='none'; emp.hidden=false;
-    emp.innerHTML=q?'검색과 맞는 영화가 없어요.':'이 갈래에 들어 있는 영화가 없어요.'; }
+    emp.innerHTML=q?'검색과 맞는 영화가 없어요.':(movieWho==='kids'&&kidCat!=='all'?'이 분야에 들어 있는 영화가 없어요.':'이 갈래에 들어 있는 영화가 없어요.'); }
   else { grid.style.display=''; emp.hidden=true; }
 }
 
@@ -862,7 +996,9 @@ function fillMovieDetail(){
   mp.innerHTML=(p?'<img src="'+esc(p)+'" alt="">':'')+posterFallbackHTML(m.title,m.year,m.director);
   $('#mdTitle').textContent=m.title||'제목 없음';
   $('#mdMeta').textContent=[m.year,m.director].filter(Boolean).join(' · ')||'—';
-  $('#mdMood').textContent=m.mood||'';
+  $('#mdMood').textContent=[m.badge,m.mood].filter(Boolean).join(' · ');
+  const link=safeUrl(m.link), lw=$('#mdLinkWrap'), la=$('#mdLink');
+  if(link){ lw.hidden=false; la.href=link; } else { lw.hidden=true; la.removeAttribute('href'); }
   $$('#mdStatus button').forEach(b=>b.classList.toggle('on', b.dataset.st===m.status));
   const fav=$('#mdFav'); fav.classList.toggle('on', !!m.favorite); fav.setAttribute('aria-pressed', m.favorite?'true':'false');
   renderStars($('#mdStars'), m.rating);
@@ -987,7 +1123,8 @@ $('#mfForm').addEventListener('submit',e=>{
     if(m) Object.assign(m, fields, {u:now});
     editingMovie=null; commit(); closeSheets(); toast('수정했어요');
   } else {
-    S.movies.push(normMovie(Object.assign({id:uid(), favorite:false, rating:0, c:now, u:now}, fields)));
+    const extra=movieWho==='kids' ? {who:'kids', cat:(kidCat!=='all'?kidCat:'가족·성장')} : {};
+    S.movies.push(normMovie(Object.assign({id:uid(), favorite:false, rating:0, c:now, u:now}, extra, fields)));
     commit(); closeSheets(); toast(title+' 추가했어요');
   }
 });
@@ -1192,10 +1329,18 @@ async function toggleCloud(){
    ============================================================ */
 $$('.seg-btn').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 
+$('#whoChips').addEventListener('click',e=>{
+  const b=e.target.closest('.whochip'); if(!b) return;
+  setWho(b.dataset.who);
+});
+$('#kidCats').addEventListener('click',e=>{
+  const b=e.target.closest('.pill'); if(!b) return;
+  kidCat=b.dataset.cat;
+  renderMovies();
+});
 $('#moviePills').addEventListener('click',e=>{
   const b=e.target.closest('.pill'); if(!b) return;
   movieFilter=b.dataset.f;
-  $$('#moviePills .pill').forEach(x=>x.classList.toggle('on', x===b));
   renderMovies();
 });
 $('#movieSearch').addEventListener('input',e=>{
@@ -1293,7 +1438,7 @@ window.addEventListener('online',()=>{ if(cloud.on) startSync(); });
 const HIST_ON=(function(){ try{ return window.top===window.self; }catch(e){ return false; } })();
 
 function sheetOpen(){ return !!document.querySelector('.sheet.on'); }
-function canGoBack(){ return sheetOpen() || view!=='movie'; }
+function canGoBack(){ return sheetOpen() || view!=='movie' || movieWho!=='eunhye'; }
 
 function applyView(k){
   view=k;
@@ -1317,7 +1462,15 @@ function avTell(){
 function avBack(){
   if(sheetOpen()){ closeSheets(); return; }
   if(view!=='movie'){ setView('movie'); return; }
+  if(movieWho!=='eunhye'){ setWho('eunhye'); return; }
   avTell();
+}
+function setWho(k){
+  if(!k || movieWho===k) return;
+  movieWho=k; movieFilter='all'; kidCat='all'; movieQuery='';
+  const si=$('#movieSearch'); if(si) si.value='';
+  renderMovies();
+  histSync(); avTell();
 }
 
 /* 단독 실행: 돌아갈 곳이 있는 동안 history 칸 하나만 유지합니다 */
