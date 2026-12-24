@@ -109,6 +109,12 @@ h1,h2,h3,p{margin:0}
 .pbadge{position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);padding:2px 5px;border-radius:5px;
   background:rgba(34,26,21,.72);color:#FFF7EA;font-size:8.5px;font-weight:600;line-height:1.35;letter-spacing:-.1px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);text-align:left}
+/* 🎄 크리스마스 추천 표시 (2026-12-25) */
+.pxmas{position:absolute;top:5px;right:5px;display:inline-flex;align-items:center;gap:2px;padding:2px 6px 2px 4px;border-radius:999px;
+  background:linear-gradient(180deg,#BF3F3F 0%,#8E2329 100%);color:#FFF6E4;font-size:8.5px;font-weight:700;line-height:1.35;
+  letter-spacing:-.2px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.30);border:1px solid rgba(255,226,180,.55)}
+.pxmas i{font-style:normal;font-size:10px;line-height:1}
+.poster.has-xmas .b-check{top:30px}
 .ytlink{text-decoration:none;gap:6px}
 
 /* ---------- 검색 + 추가 ---------- */
@@ -689,9 +695,16 @@ const KIDS_SEED=[
   {title:"베스트 탐정단",year:"2019",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/245457421/s592/beseuteu-tamjeongdan.jpg",cat:"영어",badge:"넷플릭스"},
   {title:"꼴찌 마녀 밀드레드",year:"2017",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/206184324/s592/the-worst-witch-1.jpg",cat:"영어",badge:"넷플릭스"},
   {title:"체조 아카데미 두 번째 기회",year:"2022",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/267231064/s592/gymnastics-academy-a-second-chance.jpg",cat:"영어",badge:"넷플릭스"},
-  {title:"크리스마스 연대기",year:"2018",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/93843103/s592/keuriseumaseu-yeondaegi.jpg",cat:"영어",badge:"넷플릭스"}
+  {title:"크리스마스 연대기",year:"2018",mood:"영어 · 미국 아이들 드라마·영화",poster:"https://images.justwatch.com/poster/93843103/s592/keuriseumaseu-yeondaegi.jpg",cat:"영어",badge:"넷플릭스"},
+  /* 2026-12-25 추가 — 은혜님 캡처 크리스마스 추천 6편 (포스터 JustWatch s592 HTTP 200·image/jpeg 직접 검증, 🎄 크리스마스 표시) */
+  {title:"구조견 루비",year:"2022",mood:"실화 · 구조견이 된 유기견 루비의 도전기",poster:"https://images.justwatch.com/poster/343148137/s592/gujogyeon-rubi.jpg",cat:"가족·성장",badge:"넷플릭스",xmas:true},
+  {title:"인 유어 드림",year:"2025",mood:"애니메이션 · 꿈속 세계에서 찾는 완벽한 가족",poster:"https://images.justwatch.com/poster/338699641/s592/in-yueo-deurim-2025.jpg",cat:"가족·성장",badge:"넷플릭스",xmas:true},
+  {title:"넘버원",year:"2026",mood:"가족 힐링 드라마 · 엄마의 집밥과 남은 숫자 (12세)",poster:"https://images.justwatch.com/poster/340673841/s592/neombeoweon.jpg",cat:"가족·성장",badge:"넷플릭스",xmas:true},
+  {title:"엉망진창 가족 여행",year:"2024",mood:"크리스마스 가족 코미디 · 아빠의 비밀 가족 여행",poster:"https://images.justwatch.com/poster/322864416/s592/disaster-holiday.jpg",cat:"가족·성장",badge:"넷플릭스",xmas:true},
+  {title:"패밀리 스위치",year:"2023",mood:"크리스마스 가족 코미디 · 부모와 자식의 몸이 바뀐 날",poster:"https://images.justwatch.com/poster/309946091/s592/family-switch.jpg",cat:"가족·성장",badge:"넷플릭스",xmas:true},
+  {title:"배드 데이",year:"2026",mood:"코미디 · 딸과의 약속을 지키려는 싱글맘의 최악의 하루 (15세)",poster:"https://images.justwatch.com/poster/349104755/s592/baedeu-dei.jpg",cat:"가족·성장",badge:"넷플릭스",xmas:true}
 ];
-const SEED_VER = 3;                     /* v1 = 스타터 6권 · v2 = + 새 책 42권 · v3 = + 윤·봄 57편 */
+const SEED_VER = 4;                     /* v1 = 스타터 6권 · v2 = + 새 책 42권 · v3 = + 윤·봄 57편 · v4 = + 크리스마스 6편 */
 const LS_SEED_VER = 'eunhye_cinema_seed_ver';
 
 /* ---------- 도우미 ---------- */
@@ -710,7 +723,7 @@ function normMovie(o){
     favorite:!!o.favorite, rating:clampInt(o.rating,0,5),
     memo:String(o.memo||'').slice(0,400),
     who:o.who==='kids'?'kids':'eunhye', cat:String(o.cat||'').slice(0,20),
-    badge:String(o.badge||'').slice(0,24), link:safeUrl(o.link),
+    badge:String(o.badge||'').slice(0,24), link:safeUrl(o.link), xmas:!!o.xmas,
     c:+o.c||0, u:+o.u||0, del:!!o.del
   };
 }
@@ -786,6 +799,14 @@ if(!S){ S=starterDoc(); }
       S.movies.push(seedKid(i,t)); haveM.add(id); added++;
     }
   }
+  if(ver<4){
+    const haveM=new Set((S.movies||[]).map(m=>m.id));
+    for(let i=0;i<KIDS_SEED.length;i++){
+      const id='kdseed'+i;
+      if(haveM.has(id)) continue;
+      S.movies.push(seedKid(i,t)); haveM.add(id); added++;
+    }
+  }
   if(added) S.updatedAt=Date.now();
   try{ localStorage.setItem(LS_SEED_VER,String(SEED_VER)); }catch(e){}
 })();
@@ -834,10 +855,11 @@ function movieCardHTML(m){
   const p=safeUrl(m.poster);
   const badge=String(m.badge||'').trim();
   return '<button class="mcard" type="button" data-id="'+esc(m.id)+'">'
-    +'<span class="poster'+(p?'':' noimg')+'">'
+    +'<span class="poster'+(p?'':' noimg')+(m.xmas?' has-xmas':'')+'">'
     +(p?'<img src="'+esc(p)+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'')
     +posterFallbackHTML(m.title,m.year,m.director)
     +(badge?'<span class="pbadge">'+esc(badge)+'</span>':'')
+    +(m.xmas?'<span class="pxmas" aria-label="크리스마스 추천"><i>🎄</i>크리스마스</span>':'')
     +(m.favorite?'<span class="b-star" aria-label="인생작">★</span>':'')
     +(m.status==='watched'?'<span class="b-check" aria-label="본 영화">✓</span>':'')
     +'</span>'
@@ -848,7 +870,8 @@ function movieCardHTML(m){
 function setTxt(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
 
 function renderMovies(){
-  const allMine=alive(S.movies).slice().sort(byC);
+  /* 🎄 크리스마스 표시 영화는 맨 앞에 모아 보여 줍니다 */
+  const allMine=alive(S.movies).slice().sort((a,b)=>((b.xmas?1:0)-(a.xmas?1:0))||byC(a,b));
   const all=allMine.filter(m=>(m.who==='kids'?'kids':'eunhye')===movieWho);
   const catAll=(movieWho==='kids' && kidCat!=='all') ? all.filter(m=>(m.cat||'')===kidCat) : all;
   const totalWatched=all.filter(m=>m.status==='watched').length;
@@ -996,7 +1019,7 @@ function fillMovieDetail(){
   mp.innerHTML=(p?'<img src="'+esc(p)+'" alt="">':'')+posterFallbackHTML(m.title,m.year,m.director);
   $('#mdTitle').textContent=m.title||'제목 없음';
   $('#mdMeta').textContent=[m.year,m.director].filter(Boolean).join(' · ')||'—';
-  $('#mdMood').textContent=[m.badge,m.mood].filter(Boolean).join(' · ');
+  $('#mdMood').textContent=[m.xmas?'🎄 크리스마스':'', m.badge, m.mood].filter(Boolean).join(' · ');
   const link=safeUrl(m.link), lw=$('#mdLinkWrap'), la=$('#mdLink');
   if(link){ lw.hidden=false; la.href=link; } else { lw.hidden=true; la.removeAttribute('href'); }
   $$('#mdStatus button').forEach(b=>b.classList.toggle('on', b.dataset.st===m.status));
