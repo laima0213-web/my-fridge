@@ -711,6 +711,18 @@ const LS_SEED_VER = 'eunhye_cinema_seed_ver';
 const alive=arr=>(arr||[]).filter(x=>x&&!x.del);
 const byC=(a,b)=>((+a.c||0)-(+b.c||0))||((+a.u||0)-(+b.u||0));
 function safeUrl(u){ u=String(u||'').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+/* 2026-12-26 — 표지 없이 꽂힌 3권: 저장된 cover가 비어 있을 때만 제목(공백·대소문자 무시)으로
+   실제 알라딘 cover500 표지를 보여 줍니다. SEED_BOOKS에는 넣지 않아 기존 항목과 중복되지 않고,
+   은혜님 폰에 이미 있는 별점·한줄평·메모·상태는 그대로 둡니다. (알라딘 HTTP 200·500px 직접 확인) */
+const AUTO_COVER_MAP={
+  '죽은남편이돌아왔다':'https://image.aladin.co.kr/product/32825/72/cover500/k012936807_1.jpg',
+  '죽은남편이돌아왔다1':'https://image.aladin.co.kr/product/32825/72/cover500/k012936807_1.jpg',
+  '운이좋은사람은이렇게합니다':'https://image.aladin.co.kr/product/40218/22/cover500/k072131477_1.jpg',
+  '십팔년책육아':'https://image.aladin.co.kr/product/21198/59/cover500/892556792x_1.jpg',
+  '지랄발랄하은맘의십팔년책육아':'https://image.aladin.co.kr/product/21198/59/cover500/892556792x_1.jpg'
+};
+const normCoverKey=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+function bookCoverUrl(b){ return safeUrl(b&&b.cover)||AUTO_COVER_MAP[normCoverKey(b&&b.title)]||''; }
 function toneOf(s){ let h=7; for(const ch of String(s||'')) h=(h*31+ch.codePointAt(0))>>>0; return h; }
 function clampInt(v,a,b){ v=parseInt(v,10)||0; return Math.max(a,Math.min(b,v)); }
 
@@ -919,7 +931,7 @@ function renderMovies(){
    그리기 — 책장
    ============================================================ */
 function bookCoverHTML(b){
-  const c=safeUrl(b.cover);
+  const c=bookCoverUrl(b);
   const ribbon=b.status==='done'?'<span class="ribbon done" aria-label="완독"></span>'
     :(b.status==='reading'?'<span class="ribbon reading" aria-label="읽는 중"></span>':'');
   return '<button class="book" type="button" data-id="'+esc(b.id)+'" aria-label="'+esc(b.title)+' 상세">'
@@ -1065,7 +1077,7 @@ function deleteMovie(id){
 function fillBookDetail(){
   const b=S.books.find(x=>x.id===activeBook && !x.del);
   if(!b){ closeSheets(); return; }
-  const c=safeUrl(b.cover);
+  const c=bookCoverUrl(b);
   const ribbon=b.status==='done'?'<span class="ribbon done"></span>'
     :(b.status==='reading'?'<span class="ribbon reading"></span>':'');
   $('#bdCover').innerHTML='<span class="cover'+(c?'':' noimg')+'">'
